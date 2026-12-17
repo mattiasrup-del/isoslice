@@ -32,7 +32,7 @@ function createWindow() {
 // Headless self-test: ISO_SMOKE=<dir> npm start imports a 20 mm cube, slices it, saves screenshots and the G-code, then quits.
 async function smoke(dir) {
   const wait = async (js, ms = 120000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await win.webContents.executeJavaScript(js).catch(() => null); if (v) return v; await new Promise(r => setTimeout(r, 250)); } throw new Error('timeout: ' + js); };
-  const shot = async n => fs.writeFileSync(path.join(dir, n), (await win.webContents.capturePage()).toPNG());
+  const shot = async n => { await win.webContents.executeJavaScript('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 100))))'); fs.writeFileSync(path.join(dir, n), (await win.webContents.capturePage()).toPNG()); };
   try {
     fs.mkdirSync(dir, { recursive: true });
     await wait('window.__ready');
@@ -40,6 +40,7 @@ async function smoke(dir) {
     const stl = 'solid c\n' + q.map(t => 'facet normal 0 0 0\nouter loop\n' + t.map(i => 'vertex ' + f[i].join(' ')).join('\n') + '\nendloop\nendfacet').join('\n') + '\nendsolid c\n';
     win.webContents.send('files-opened', [{ name: 'cube.stl', data: Buffer.from(stl) }]);
     await wait('window.__app.S.objects.length'); await new Promise(r => setTimeout(r, 800)); await shot('prepare.png');
+    await win.webContents.executeJavaScript('{const a=window.__app; a.S.tab="IsoSlice"; a.renderProcess(); a.select(a.S.objects[0].id)}'); await shot('prepare-selected.png');
     if (process.env.ISO_SMOKE_SET) await win.webContents.executeJavaScript(`Object.assign(window.__app.S.over, ${process.env.ISO_SMOKE_SET})`);
     await win.webContents.executeJavaScript('window.__app.slice()');
     await wait('window.__app.S.result || /failed|error/i.test(document.getElementById("statusText").textContent)');

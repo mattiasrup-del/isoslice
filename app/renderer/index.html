@@ -9,57 +9,154 @@
 <script type="importmap">{"imports":{"three":"app://local/node_modules/three/build/three.module.js","three/addons/":"app://local/node_modules/three/examples/jsm/"}}</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v11m0 0-4-4m4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 16v4h16v-4"/></symbol>
+    <symbol id="i-arrange" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-slice" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M12 8v4m-2.5 0h5L12 15.5Z"/><path d="M7 19h10"/></symbol>
+    <symbol id="i-spool" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5Z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7ZM13.5 5H17v14h-3.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-v-iso" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-v-top" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" opacity=".45"/><path d="M12 3 4 7.5 12 12l8-4.5Z" fill="currentColor" fill-opacity=".55"/></symbol>
+    <symbol id="i-v-front" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" opacity=".45"/><path d="M4 7.5 12 12v9l-8-4.5Z" fill="currentColor" fill-opacity=".55"/></symbol>
+    <symbol id="i-v-side" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" opacity=".45"/><path d="M20 7.5 12 12v9l8-4.5Z" fill="currentColor" fill-opacity=".55"/></symbol>
+    <symbol id="i-quality" viewBox="0 0 24 24"><path d="m12 3.5 2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.4l-5.1 2.9 1.1-5.8-4.3-4 5.8-.7Z"/></symbol>
+    <symbol id="i-strength" viewBox="0 0 24 24"><path d="M4 5h16v14H4ZM4 9.7h16M4 14.3h16M10 5v4.7M15 9.7v4.6M9 14.3V19"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4.5-5.5"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-support" viewBox="0 0 24 24"><path d="M4 5h16M7 5v15M17 5v15M7 11h10M7 16h10"/></symbol>
+    <symbol id="i-others" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-beads" viewBox="0 0 24 24"><circle cx="7" cy="9" r="3.2"/><circle cx="17" cy="9" r="3.2"/><circle cx="12" cy="15.8" r="3.2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-weight" viewBox="0 0 24 24"><path d="M6 8h12l2 12H4Z"/><circle cx="12" cy="5.5" r="2.5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4 3 8.5l9 4.5 9-4.5Z"/><path d="m3 15.5 9 4.5 9-4.5"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v13m0 0-3-3m3 3 3-3M17 20V7m0 0-3 3m3-3 3 3"/></symbol>
+  </defs>
+</svg>
+
 <header id="top">
-  <div class="brand">IsoSlice</div>
-  <nav class="tabs"><button id="tabPrepare" class="on">Prepare</button><button id="tabPreview">Preview</button></nav>
+  <div class="brand"><span class="logo"></span>IsoSlice</div>
+  <nav class="seg" aria-label="Mode"><button id="tabPrepare" class="on">Prepare</button><button id="tabPreview">Preview</button></nav>
+  <div id="plateInfo" class="plate-info"></div>
   <div class="acts">
-    <button id="btnImport" title="Import STL, 3MF or OBJ (⌘I)">Import</button>
-    <button id="btnArrange" title="Arrange (A)">Arrange</button>
-    <button id="btnSlice" class="pri" title="Slice plate (⌘R)">Slice plate</button>
-    <button id="btnExport" disabled title="Export G-code (⌘G)">Export G-code</button>
-    <button id="btnExport3mf" disabled hidden>Export .gcode.3mf</button>
+    <button id="btnSlice" class="pri big" title="Slice plate (⌘R)"><i class="fill"></i><svg class="ic"><use href="#i-slice"/></svg><span>Slice plate</span></button>
+    <div class="split">
+      <button id="btnExport" class="big" disabled title="Export G-code (⌘G)"><svg class="ic"><use href="#i-export"/></svg><span>Export G-code</span></button>
+      <button id="btnExport3mf" class="big" disabled hidden title="Export a Bambu .gcode.3mf">.gcode.3mf</button>
+    </div>
   </div>
 </header>
+
 <main>
   <aside id="side">
-    <section class="card">
-      <h2>Printer</h2>
-      <input id="printerFilter" placeholder="Search 1,200+ printers" aria-label="Search printers">
-      <select id="printer" aria-label="Printer"></select>
-      <label class="row">Plate <select id="bedType"></select></label>
-    </section>
-    <section class="card">
-      <h2>Filament</h2>
-      <div id="filaments"></div>
-      <button id="addFil" class="small">Add filament slot</button>
-    </section>
-    <section class="card">
-      <h2>Process</h2>
-      <div class="row2"><select id="process" aria-label="Process preset"></select><button id="savePreset" class="small" title="Save the current changes as a user preset">Save</button></div>
-      <nav id="setTabs" class="subtabs"></nav>
-      <div id="settings"></div>
-    </section>
-    <section class="card">
-      <h2>Objects</h2>
-      <div id="objects" class="objs"><p class="muted">Import a model, or drop STL, 3MF or OBJ files on the window.</p></div>
-      <div id="xform" hidden>
-        <div class="grid4">
-          <label>X<input id="oX" type="number" step="1"></label><label>Y<input id="oY" type="number" step="1"></label>
-          <label>Rot Z°<input id="oRZ" type="number" step="15"></label><label>Scale %<input id="oS" type="number" step="5"></label>
-          <label>Rot X°<input id="oRX" type="number" step="90"></label><label>Rot Y°<input id="oRY" type="number" step="90"></label>
-        </div>
+    <section class="sec" data-sec="printer">
+      <header class="sh"><svg class="ic chev"><use href="#i-chev"/></svg><svg class="ic"><use href="#i-printer"/></svg><h2>Printer</h2></header>
+      <div class="sb">
+        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="printerFilter" placeholder="Search 1,200+ printers" aria-label="Search printers"></div>
+        <select id="printer" aria-label="Printer"></select>
+        <div id="printerInfo" class="chips"></div>
+        <label class="field">Plate type <select id="bedType"></select></label>
       </div>
     </section>
+
+    <section class="sec" data-sec="filament">
+      <header class="sh"><svg class="ic chev"><use href="#i-chev"/></svg><svg class="ic"><use href="#i-spool"/></svg><h2>Filament</h2>
+        <div class="sa"><button id="addFil" class="icon" title="Add filament slot" aria-label="Add filament slot"><svg class="ic"><use href="#i-plus"/></svg></button></div></header>
+      <div class="sb"><div id="filaments"></div></div>
+    </section>
+
+    <section class="sec grow" data-sec="process">
+      <header class="sh"><svg class="ic chev"><use href="#i-chev"/></svg><svg class="ic"><use href="#i-sliders"/></svg><h2>Process</h2>
+        <div class="sa"><button id="savePreset" class="icon" title="Save the current changes as a user preset" aria-label="Save preset"><svg class="ic"><use href="#i-save"/></svg></button></div></header>
+      <div class="sb">
+        <select id="process" aria-label="Process preset"></select>
+        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="setSearch" placeholder="Search settings" aria-label="Search settings"></div>
+        <nav id="setTabs" class="ptabs"></nav>
+        <div id="settings"></div>
+      </div>
+    </section>
+
+    <section class="sec" data-sec="objects">
+      <header class="sh"><svg class="ic chev"><use href="#i-chev"/></svg><svg class="ic"><use href="#i-cube"/></svg><h2>Objects</h2><span id="objCount" class="count"></span></header>
+      <div class="sb"><div id="objects" class="objs"></div></div>
+    </section>
   </aside>
+
   <section id="stage">
     <div id="view"></div>
-    <div id="hud"></div>
-    <div id="layerBar" hidden><input id="layerTop" type="range" min="0" max="0" value="0" orient="vertical" aria-label="Top layer"><span id="layerLabel"></span><input id="layerBot" type="range" min="0" max="0" value="0" aria-label="Bottom layer"></div>
-    <div id="moveBar" hidden><button id="play" class="small">Play</button><input id="move" type="range" min="0" max="1000" value="1000" aria-label="Moves in top layer"><select id="colorBy" aria-label="Colour by"><option value="role">Feature</option><option value="fil">Filament</option><option value="speed">Speed</option></select><label class="chk"><input id="showTravel" type="checkbox"> Travel</label></div>
-    <div id="legend" hidden></div>
+
+    <div id="canvasBar" class="toolbar">
+      <div class="grp" id="editTools">
+        <button id="btnImport" class="tool" title="Import STL, 3MF or OBJ (⌘I)" aria-label="Import"><svg class="ic"><use href="#i-import"/></svg></button>
+        <button id="btnArrange" class="tool" title="Arrange (A)" aria-label="Arrange"><svg class="ic"><use href="#i-arrange"/></svg></button>
+        <button id="btnDelete" class="tool" title="Delete selected (Del)" aria-label="Delete selected" disabled><svg class="ic"><use href="#i-trash"/></svg></button>
+      </div>
+      <div class="grp">
+        <button class="tool" data-view="iso" title="Isometric (0)" aria-label="Isometric view"><svg class="ic"><use href="#i-v-iso"/></svg></button>
+        <button class="tool" data-view="top" title="Top (1)" aria-label="Top view"><svg class="ic"><use href="#i-v-top"/></svg></button>
+        <button class="tool" data-view="front" title="Front (3)" aria-label="Front view"><svg class="ic"><use href="#i-v-front"/></svg></button>
+        <button class="tool" data-view="right" title="Right (6)" aria-label="Right view"><svg class="ic"><use href="#i-v-side"/></svg></button>
+        <button class="tool" data-view="fit" title="Zoom to objects (Z)" aria-label="Zoom to objects"><svg class="ic"><use href="#i-fit"/></svg></button>
+      </div>
+    </div>
+
+    <div id="empty" class="empty" hidden>
+      <svg class="ic big"><use href="#i-cube"/></svg>
+      <h3>Drop models here</h3>
+      <p>STL, 3MF or OBJ</p>
+      <button id="btnImport2" class="pri">Import models</button>
+    </div>
+
+    <div id="xform" class="panel" hidden>
+      <div class="ph"><svg class="ic"><use href="#i-cube"/></svg><span id="xName"></span></div>
+      <div class="xgrid">
+        <span class="xh"></span><span class="xh">Position</span><span class="xh">Rotation</span>
+        <span class="ax x">X</span><label><input id="oX" type="number" step="1" aria-label="Position X"><i>mm</i></label><label><input id="oRX" type="number" step="90" aria-label="Rotation X"><i>°</i></label>
+        <span class="ax y">Y</span><label><input id="oY" type="number" step="1" aria-label="Position Y"><i>mm</i></label><label><input id="oRY" type="number" step="90" aria-label="Rotation Y"><i>°</i></label>
+        <span class="ax z">Z</span><label class="ro"><input id="oZ" disabled aria-label="Position Z" value="0"><i>mm</i></label><label><input id="oRZ" type="number" step="15" aria-label="Rotation Z"><i>°</i></label>
+      </div>
+      <div class="xrow"><span>Scale</span><label><input id="oS" type="number" step="5" aria-label="Scale"><i>%</i></label><span id="xSize" class="dim"></span></div>
+    </div>
+
+    <div id="hud" class="pill"></div>
+
+    <div id="layerBar" hidden>
+      <div id="layerLabel" class="lb-tag"></div>
+      <div class="lb-track"><i id="layerFill"></i><input id="layerTop" type="range" min="0" max="0" value="0" aria-label="Top layer"><input id="layerBot" type="range" min="0" max="0" value="0" aria-label="Bottom layer"></div>
+      <div id="layerBotLabel" class="lb-tag lo"></div>
+    </div>
+
+    <div id="moveBar" class="panel" hidden>
+      <button id="play" class="tool" title="Play the top layer" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+      <input id="move" type="range" min="0" max="1000" value="1000" aria-label="Moves in top layer">
+      <span id="moveLabel" class="dim mono"></span>
+      <label class="chk"><input id="showTravel" type="checkbox"> Travel</label>
+    </div>
+
+    <div id="legend" class="panel" hidden>
+      <div class="ph"><span>Colour by</span><select id="colorBy" aria-label="Colour by"><option value="role">Line type</option><option value="fil">Filament</option><option value="speed">Speed</option></select></div>
+      <div id="legendBody"></div>
+      <div id="sumBody" class="sum"></div>
+    </div>
+
     <div id="prog"><i></i></div>
   </section>
 </main>
+
 <footer id="status"><span id="statusText">Loading printer profiles…</span><span id="stats"></span></footer>
 <div id="tuner" class="modal" hidden></div>
 <script type="module" src="app.mjs"></script>
