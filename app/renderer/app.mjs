@@ -1,6 +1,6 @@
 // IsoSlice renderer: profiles, plate editing, settings, slicing worker, toolpath preview, export, cooling tuner.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls } from '../../src/vendor/OrbitControls.mjs';
 import { gunzipSync } from '../../src/vendor/fflate.mjs';
 import { ProfileDB } from '../../src/profiles/db.mjs';
 import { parseSTL, parseOBJ, parse3MF, transform, bbox, gcode3mf, ROLES } from '../../src/engine/index.mjs';
@@ -23,10 +23,28 @@ async function loadVendor(id) {
   const buf = new Uint8Array(await (await fetch(`app://local/profiles/vendors/${encodeURIComponent(id)}.json.gz`)).arrayBuffer());
   S.db.addVendor(JSON.parse(new TextDecoder().decode(gunzipSync(buf))));
 }
-function fillPrinterSelect(filter = '') {
-  const f = filter.toLowerCase(), sel = $('printer'), cur = S.machine?.name;
+const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
+const matchAll = (text, ws) => { const t = text.toLowerCase(); return ws.every(w => t.includes(w)); };
+const PR = { list: [], i: 0 };
+function showPrinterResults() {
+  const ws = words($('printerFilter').value), box = $('printerResults');
+  if (!ws.length || !S.idx) { box.hidden = true; return; }
+  const all = S.idx.machines.filter(m => matchAll(m.vendor + ' ' + m.name, ws));
+  PR.list = all.slice(0, 80); PR.i = Math.min(PR.i, Math.max(0, PR.list.length - 1));
+  box.innerHTML = PR.list.length ? PR.list.map((m, i) => `<div class="r${i === PR.i ? ' on' : ''}" role="option" data-i="${i}"><span>${esc(m.name)}</span><small>${esc(m.vendor)}</small></div>`).join('') + (all.length > PR.list.length ? `<div class="more">${all.length - PR.list.length} more, keep typing to narrow</div>` : '') : '<div class="nores">No printers match</div>';
+  box.hidden = false;
+  box.querySelectorAll('.r').forEach(r => r.onmousedown = e => { e.preventDefault(); pickPrinter(+r.dataset.i); });
+  box.querySelector('.r.on')?.scrollIntoView({ block: 'nearest' });
+}
+async function pickPrinter(i) {
+  const m = PR.list[i]; if (!m) return;
+  $('printerFilter').value = ''; $('printerResults').hidden = true; $('printerFilter').blur(); S.over = {};
+  await selectPrinter(m.vendor, m.name, { fils: S.fils.map(f => f.name), bed: $('bedType').value }); fillPrinterSelect();
+}
+function fillPrinterSelect() {
+  const sel = $('printer'), cur = S.machine?.name;
   const byV = new Map();
-  for (const m of S.idx.machines) if (!f || m.name.toLowerCase().includes(f) || m.vendor.toLowerCase().includes(f)) { if (!byV.has(m.vendor)) byV.set(m.vendor, []); byV.get(m.vendor).push(m); }
+  for (const m of S.idx.machines) { if (!byV.has(m.vendor)) byV.set(m.vendor, []); byV.get(m.vendor).push(m); }
   sel.innerHTML = [...byV].map(([v, ms]) => `<optgroup label="${esc(v)}">${ms.map(m => `<option value="${esc(m.vendor + '\u0000' + m.name)}"${m.name === cur ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
 }
 async function selectPrinter(vendor, name, keep = {}) {
@@ -119,7 +137,7 @@ function renderProcess() {
   $('setTabs').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderProcess(); });
   let html;
   if (q) {
-    html = Object.entries(SCHEMA).map(([t, rows]) => { const hit = rows.filter(([k, l]) => l.toLowerCase().includes(q) || k.includes(q)); return hit.length ? `<div class="grp-h">${t}</div>` + hit.map(settingRow).join('') : ''; }).join('') || '<div class="nores">No matching settings</div>';
+    html = Object.entries(SCHEMA).map(([t, rows]) => { const ws = words(q), hit = rows.filter(([k, l]) => matchAll(`${l} ${k.replace(/_/g, ' ')} ${t}`, ws)); return hit.length ? `<div class="grp-h">${t}</div>` + hit.map(settingRow).join('') : ''; }).join('') || '<div class="nores">No matching settings</div>';
   } else {
     html = SCHEMA[S.tab].map(settingRow).join('');
     if (S.tab === 'IsoSlice') html += `<div class="callout"><p class="note" style="margin:0">IsoSlice replaces walls and infill with spaced round beads; each layer is shifted half a pitch and injects into the gaps below. Layer height is set automatically from bead width and gap.</p><button id="openTuner" class="small">${ic('i-sliders')} Cooling and injection tuner…</button></div>`;
@@ -271,6 +289,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel >= 0 && S.mode === 'prepare') remove(S.sel);
   const v = { 0: 'iso', 1: 'top', 2: 'bottom', 3: 'front', 4: 'rear', 5: 'left', 6: 'right', z: 'fit', Z: 'fit' }[e.key]; if (v) setView(v);
   if (e.key === 'Escape' && S.sel >= 0) select(-1);
+  if ((e.key === 'a' || e.key === 'A') && S.mode === 'prepare' && S.objects.length) arrange();
 });
 // drag and drop files
 let dragDepth = 0;
@@ -475,7 +494,14 @@ $('setSearch').onkeydown = e => { if (e.key === 'Escape') { $('setSearch').value
 $('btnArrange').onclick = arrange; $('btnSlice').onclick = slice; $('btnExport').onclick = () => exportGcode(false); $('btnExport3mf').onclick = () => exportGcode(true);
 $('savePreset').onclick = savePreset;
 $('addFil').onclick = () => { if (S.fils.length >= 16) return; S.fils.push(S.fils.at(-1)); renderFilaments(); renderObjects(); invalidate(); savePrefs(); };
-$('printerFilter').oninput = () => fillPrinterSelect($('printerFilter').value);
+$('printerFilter').oninput = () => { PR.i = 0; showPrinterResults(); };
+$('printerFilter').onfocus = showPrinterResults;
+$('printerFilter').onblur = () => setTimeout(() => $('printerResults').hidden = true, 120);
+$('printerFilter').onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); PR.i = Math.max(0, Math.min(PR.list.length - 1, PR.i + (e.key === 'ArrowDown' ? 1 : -1))); showPrinterResults(); }
+  else if (e.key === 'Enter') { e.preventDefault(); pickPrinter(PR.i); }
+  else if (e.key === 'Escape') { $('printerFilter').value = ''; $('printerResults').hidden = true; }
+};
 $('printer').onchange = () => { const [v, n] = $('printer').value.split('\u0000'); S.over = {}; selectPrinter(v, n, { fils: S.fils.map(f => f.name), bed: $('bedType').value }); };
 $('process').onchange = () => { S.process = S.procList.find(p => p.name === $('process').value); S.over = {}; renderProcess(); invalidate(); savePrefs(); };
 $('bedType').onchange = () => { renderPrinterInfo(); invalidate(); savePrefs(); };

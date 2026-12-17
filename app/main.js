@@ -41,6 +41,11 @@ async function smoke(dir) {
     win.webContents.send('files-opened', [{ name: 'cube.stl', data: Buffer.from(stl) }]);
     await wait('window.__app.S.objects.length'); await new Promise(r => setTimeout(r, 800)); await shot('prepare.png');
     await win.webContents.executeJavaScript('{const a=window.__app; a.S.tab="IsoSlice"; a.renderProcess(); a.select(a.S.objects[0].id)}'); await shot('prepare-selected.png');
+    const type = async (id, text) => { await win.webContents.executeJavaScript(`document.getElementById('${id}').focus()`); for (const ch of text) { win.webContents.sendInputEvent({ type: 'keyDown', keyCode: ch }); win.webContents.sendInputEvent({ type: 'char', keyCode: ch }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: ch }); } await new Promise(r => setTimeout(r, 300)); };
+    await type('printerFilter', 'bambu h2d'); await shot('search-printer.png');
+    await win.webContents.executeJavaScript(`{const f=document.getElementById('printerFilter'); f.value=''; f.blur()}`);
+    await type('setSearch', 'wall speed'); await shot('search-settings.png');
+    await win.webContents.executeJavaScript(`{const f=document.getElementById('setSearch'); f.value=''; f.dispatchEvent(new Event('input')); f.blur()}`);
     if (process.env.ISO_SMOKE_SET) await win.webContents.executeJavaScript(`Object.assign(window.__app.S.over, ${process.env.ISO_SMOKE_SET})`);
     await win.webContents.executeJavaScript('window.__app.slice()');
     await wait('window.__app.S.result || /failed|error/i.test(document.getElementById("statusText").textContent)');
@@ -64,7 +69,7 @@ function menu() {
       { label: 'Export G-code…', accelerator: 'CmdOrCtrl+G', click: () => send('menu', 'export') },
       { type: 'separator' }, mac ? { role: 'close' } : { role: 'quit' } ] },
     { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' },
-      { label: 'Delete selected object', accelerator: 'Delete', click: () => send('menu', 'delete') }, { label: 'Arrange', accelerator: 'A', click: () => send('menu', 'arrange') }] },
+      { label: 'Delete selected object', accelerator: 'Delete', registerAccelerator: false, click: () => send('menu', 'delete') }, { label: 'Arrange', accelerator: 'A', registerAccelerator: false, click: () => send('menu', 'arrange') }] },
     { label: 'View', submenu: [{ label: 'Prepare', accelerator: 'CmdOrCtrl+1', click: () => send('menu', 'prepare') }, { label: 'Preview', accelerator: 'CmdOrCtrl+2', click: () => send('menu', 'preview') }, { type: 'separator' }, { role: 'reload' }, { role: 'toggleDevTools' }, { role: 'togglefullscreen' }] },
     { label: 'Help', submenu: [
       { label: 'Project page', click: () => shell.openExternal('https://github.com/mattiasrup-del/isoslice') },

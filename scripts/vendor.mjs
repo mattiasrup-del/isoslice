@@ -13,4 +13,7 @@ writeFileSync(join(out, 'clipper.mjs'),
   clip + '\nexport default module.exports;\n');
 writeFileSync(join(out, 'fflate.mjs'),
   '// fflate 0.8.2 (MIT), ESM browser build.\n' + readFileSync(join(root, 'node_modules/fflate/esm/browser.js'), 'utf8'));
-console.log('vendored clipper.mjs and fflate.mjs');
+// three's OrbitControls lives under examples/, which electron-builder leaves out of packaged apps.
+writeFileSync(join(out, 'OrbitControls.mjs'),
+  '// three.js OrbitControls (MIT), copied from three/examples/jsm/controls.\n' + readFileSync(join(root, 'node_modules/three/examples/jsm/controls/OrbitControls.js'), 'utf8'));
+console.log('vendored clipper.mjs, fflate.mjs and OrbitControls.mjs');

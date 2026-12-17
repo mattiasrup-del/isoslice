@@ -66,7 +66,7 @@
     <section class="sec" data-sec="printer">
       <header class="sh"><svg class="ic chev"><use href="#i-chev"/></svg><svg class="ic"><use href="#i-printer"/></svg><h2>Printer</h2></header>
       <div class="sb">
-        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="printerFilter" placeholder="Search 1,200+ printers" aria-label="Search printers"></div>
+        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="printerFilter" placeholder="Search 1,200+ printers" aria-label="Search printers" autocomplete="off" spellcheck="false" role="combobox" aria-controls="printerResults"><div id="printerResults" class="results" role="listbox" hidden></div></div>
         <select id="printer" aria-label="Printer"></select>
         <div id="printerInfo" class="chips"></div>
         <label class="field">Plate type <select id="bedType"></select></label>
@@ -84,7 +84,7 @@
         <div class="sa"><button id="savePreset" class="icon" title="Save the current changes as a user preset" aria-label="Save preset"><svg class="ic"><use href="#i-save"/></svg></button></div></header>
       <div class="sb">
         <select id="process" aria-label="Process preset"></select>
-        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="setSearch" placeholder="Search settings" aria-label="Search settings"></div>
+        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="setSearch" placeholder="Search settings" aria-label="Search settings" autocomplete="off" spellcheck="false"></div>
         <nav id="setTabs" class="ptabs"></nav>
         <div id="settings"></div>
       </div>

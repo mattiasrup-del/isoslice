@@ -34,7 +34,8 @@
       "target": [
         "dmg",
         "zip"
-      ]
+      ],
+      "icon": "build/icon.icns"
     },
     "win": {
       "target": [
@@ -71,7 +72,8 @@
         "owner": "mattiasrup-del",
         "repo": "isoslice"
       }
-    ]
+    ],
+    "electronDist": "node_modules/electron/dist"
   },
   "dependencies": {
     "clipper-lib": "^6.4.2",
