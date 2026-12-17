@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Command-line slicing: node cli/slice.mjs --printer "Bambu Lab H2D 0.4 nozzle" --filament "Bambu PLA Basic @BBL H2D" \
-//   [--filament2 NAME] [--process NAME] [--set key=value ...] [--wrapbead] [--bed "Textured PEI Plate"] -o out.gcode model.stl [model2.stl:2]
+//   [--filament2 NAME] [--process NAME] [--set key=value ...] [--isoslice] [--bed "Textured PEI Plate"] -o out.gcode model.stl [model2.stl:2]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { gunzipSync } from '../src/vendor/fflate.mjs';
@@ -12,7 +12,7 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--printer') opt.printer = args[++i]; else if (a === '--filament') opt.filament = args[++i]; else if (a === '--filament2') opt.filament2 = args[++i];
   else if (a === '--process') opt.process = args[++i]; else if (a === '--bed') opt.bed = args[++i]; else if (a === '-o') opt.out = args[++i];
-  else if (a === '--set') { const [k, ...v] = args[++i].split('='); opt.set[k] = v.join('='); } else if (a === '--wrapbead') opt.set.wrapbead_enable = '1';
+  else if (a === '--set') { const [k, ...v] = args[++i].split('='); opt.set[k] = v.join('='); } else if (a === '--isoslice') opt.set.isoslice_enable = '1';
   else if (a === '--list') opt.list = args[++i] ?? ''; else opt.models.push(a);
 }
 const root = new URL('../profiles/', import.meta.url), idx = JSON.parse(readFileSync(new URL('index.json', root)));

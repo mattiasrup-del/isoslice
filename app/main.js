@@ -20,7 +20,7 @@ function openPaths(paths) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1560, height: 980, minWidth: 1000, minHeight: 640, title: 'WrapBead Slicer', backgroundColor: '#0e121c',
+    width: 1560, height: 980, minWidth: 1000, minHeight: 640, title: 'IsoSlice', backgroundColor: '#0e121c',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
   win.loadURL('app://local/app/renderer/index.html');
@@ -29,7 +29,7 @@ function createWindow() {
 }
 
 
-// Headless self-test: WB_SMOKE=<dir> npm start imports a 20 mm cube, slices it, saves screenshots and the G-code, then quits.
+// Headless self-test: ISO_SMOKE=<dir> npm start imports a 20 mm cube, slices it, saves screenshots and the G-code, then quits.
 async function smoke(dir) {
   const wait = async (js, ms = 120000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await win.webContents.executeJavaScript(js).catch(() => null); if (v) return v; await new Promise(r => setTimeout(r, 250)); } throw new Error('timeout: ' + js); };
   const shot = async n => fs.writeFileSync(path.join(dir, n), (await win.webContents.capturePage()).toPNG());
@@ -40,7 +40,7 @@ async function smoke(dir) {
     const stl = 'solid c\n' + q.map(t => 'facet normal 0 0 0\nouter loop\n' + t.map(i => 'vertex ' + f[i].join(' ')).join('\n') + '\nendloop\nendfacet').join('\n') + '\nendsolid c\n';
     win.webContents.send('files-opened', [{ name: 'cube.stl', data: Buffer.from(stl) }]);
     await wait('window.__app.S.objects.length'); await new Promise(r => setTimeout(r, 800)); await shot('prepare.png');
-    if (process.env.WB_SMOKE_SET) await win.webContents.executeJavaScript(`Object.assign(window.__app.S.over, ${process.env.WB_SMOKE_SET})`);
+    if (process.env.ISO_SMOKE_SET) await win.webContents.executeJavaScript(`Object.assign(window.__app.S.over, ${process.env.ISO_SMOKE_SET})`);
     await win.webContents.executeJavaScript('window.__app.slice()');
     await wait('window.__app.S.result || /failed|error/i.test(document.getElementById("statusText").textContent)');
     await new Promise(r => setTimeout(r, 1200)); await shot('preview.png');
@@ -66,7 +66,7 @@ function menu() {
       { label: 'Delete selected object', accelerator: 'Delete', click: () => send('menu', 'delete') }, { label: 'Arrange', accelerator: 'A', click: () => send('menu', 'arrange') }] },
     { label: 'View', submenu: [{ label: 'Prepare', accelerator: 'CmdOrCtrl+1', click: () => send('menu', 'prepare') }, { label: 'Preview', accelerator: 'CmdOrCtrl+2', click: () => send('menu', 'preview') }, { type: 'separator' }, { role: 'reload' }, { role: 'toggleDevTools' }, { role: 'togglefullscreen' }] },
     { label: 'Help', submenu: [
-      { label: 'Project page', click: () => shell.openExternal('https://github.com/mattiasrup-del/wrapbead-slicer') },
+      { label: 'Project page', click: () => shell.openExternal('https://github.com/mattiasrup-del/isoslice') },
       { label: 'Printer profiles: OrcaSlicer (AGPL-3.0)', click: () => shell.openExternal('https://github.com/SoftFever/OrcaSlicer') } ] },
   ]));
 }
@@ -92,7 +92,7 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(full).toString());
   });
   menu(); createWindow();
-  if (process.env.WB_SMOKE) { win.webContents.on('console-message', (_e, lvl, msg) => fs.appendFileSync(path.join(process.env.WB_SMOKE, 'console.log'), msg + '\n')); smoke(process.env.WB_SMOKE); }
+  if (process.env.ISO_SMOKE) { win.webContents.on('console-message', (_e, lvl, msg) => fs.appendFileSync(path.join(process.env.ISO_SMOKE, 'console.log'), msg + '\n')); smoke(process.env.ISO_SMOKE); }
   openPaths(process.argv.slice(app.isPackaged ? 1 : 2));
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });

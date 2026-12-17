@@ -1,4 +1,4 @@
-// WrapBead Slicer renderer: profiles, plate editing, settings, slicing worker, toolpath preview, export, cooling tuner.
+// IsoSlice renderer: profiles, plate editing, settings, slicing worker, toolpath preview, export, cooling tuner.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { gunzipSync } from '../../src/vendor/fflate.mjs';
@@ -80,15 +80,15 @@ const SCHEMA = {
     ['support_interface_top_layers', 'Interface layers', 'int'], ['support_interface_spacing', 'Interface spacing', 'mm'], ['support_filament', 'Support filament (0 = any)', 'int'], ['support_interface_filament', 'Interface filament (0 = any)', 'int']],
   Others: [['brim_type', 'Brim', E('auto_brim', 'outer_only', 'inner_only', 'outer_and_inner', 'no_brim')], ['brim_width', 'Brim width', 'mm'], ['brim_object_gap', 'Brim gap', 'mm'], ['skirt_loops', 'Skirt loops', 'int'], ['skirt_distance', 'Skirt distance', 'mm'], ['skirt_height', 'Skirt height', 'layers'],
     ['enable_prime_tower', 'Prime tower', 'bool'], ['prime_tower_width', 'Prime tower width', 'mm'], ['prime_volume', 'Prime volume', 'mm³'], ['spiral_mode', 'Spiral vase', 'bool'], ['print_sequence', 'Print sequence', E('by layer', 'by object')], ['gcode_label_objects', 'Label objects', 'bool'], ['exclude_object', 'Exclude object (Klipper)', 'bool']],
-  WrapBead: [['wrapbead_enable', 'Enable wrap-bead', 'bool'], ['wrapbead_bead_width', 'Bead width', 'mm or %'], ['wrapbead_gap', 'Gap between beads', 'mm'], ['wrapbead_flow', 'Flow', '×'], ['wrapbead_stagger_walls', 'Stagger walls', 'bool'],
-    ['wrapbead_xy_amplitude', 'XY wave amplitude', 'mm'], ['wrapbead_xy_wavelength', 'XY wavelength', 'mm'], ['wrapbead_z_amplitude', 'Z wave amplitude', 'mm'], ['wrapbead_z_wavelength', 'Z wavelength', 'mm'], ['wrapbead_z_ramp', 'Z ramp', 'layers'],
-    ['wrapbead_start_angle', 'Start angle', '°'], ['wrapbead_turn_angle', 'Turn per block', '°'], ['wrapbead_block_layers', 'Block', 'layers'],
-    ['wrapbead_interlock', 'Multi-material interlock', 'bool'], ['wrapbead_dovetail_pitch', 'Dovetail pitch', 'mm'], ['wrapbead_dovetail_neck', 'Dovetail neck', 'mm'], ['wrapbead_dovetail_head', 'Dovetail head', 'mm'], ['wrapbead_dovetail_depth', 'Dovetail depth', 'mm'], ['wrapbead_dovetail_shift', 'Dovetail swap', 'layers'], ['wrapbead_interface_stagger', 'Interface stagger', 'bool'],
-    ['wrapbead_peg_pitch', 'Z-peg pitch', 'mm'], ['wrapbead_peg_layers', 'Z-peg layers', 'int'], ['wrapbead_peg_base', 'Peg base', 'mm'], ['wrapbead_peg_neck', 'Peg neck', 'mm'],
-    ['wrapbead_skin_pipe', 'Skin-pipe injection', 'bool'], ['wrapbead_hover', 'Hover above beads', 'mm'], ['wrapbead_skin_fan', 'Skin-freeze fan', '%'], ['wrapbead_fan_lead', 'Fan lead', 's'], ['wrapbead_overpressure', 'Overpressure', '%'], ['wrapbead_pipe_speed', 'Pipe speed cap', 'mm/s'], ['wrapbead_aux_fan', 'Aux fan', '%'], ['wrapbead_chamber_fan', 'Chamber fan', '%']],
+  IsoSlice: [['isoslice_enable', 'Enable IsoSlice', 'bool'], ['isoslice_bead_width', 'Bead width', 'mm or %'], ['isoslice_gap', 'Gap between beads', 'mm'], ['isoslice_flow', 'Flow', '×'], ['isoslice_stagger_walls', 'Stagger walls', 'bool'],
+    ['isoslice_xy_amplitude', 'XY wave amplitude', 'mm'], ['isoslice_xy_wavelength', 'XY wavelength', 'mm'], ['isoslice_z_amplitude', 'Z wave amplitude', 'mm'], ['isoslice_z_wavelength', 'Z wavelength', 'mm'], ['isoslice_z_ramp', 'Z ramp', 'layers'],
+    ['isoslice_start_angle', 'Start angle', '°'], ['isoslice_turn_angle', 'Turn per block', '°'], ['isoslice_block_layers', 'Block', 'layers'],
+    ['isoslice_interlock', 'Multi-material interlock', 'bool'], ['isoslice_dovetail_pitch', 'Dovetail pitch', 'mm'], ['isoslice_dovetail_neck', 'Dovetail neck', 'mm'], ['isoslice_dovetail_head', 'Dovetail head', 'mm'], ['isoslice_dovetail_depth', 'Dovetail depth', 'mm'], ['isoslice_dovetail_shift', 'Dovetail swap', 'layers'], ['isoslice_interface_stagger', 'Interface stagger', 'bool'],
+    ['isoslice_peg_pitch', 'Z-peg pitch', 'mm'], ['isoslice_peg_layers', 'Z-peg layers', 'int'], ['isoslice_peg_base', 'Peg base', 'mm'], ['isoslice_peg_neck', 'Peg neck', 'mm'],
+    ['isoslice_skin_pipe', 'Skin-pipe injection', 'bool'], ['isoslice_hover', 'Hover above beads', 'mm'], ['isoslice_skin_fan', 'Skin-freeze fan', '%'], ['isoslice_fan_lead', 'Fan lead', 's'], ['isoslice_overpressure', 'Overpressure', '%'], ['isoslice_pipe_speed', 'Pipe speed cap', 'mm/s'], ['isoslice_aux_fan', 'Aux fan', '%'], ['isoslice_chamber_fan', 'Chamber fan', '%']],
 };
-const WB_DEF = { wrapbead_enable: '0', wrapbead_bead_width: '112.5%', wrapbead_gap: '0.08', wrapbead_flow: '1', wrapbead_stagger_walls: '1', wrapbead_xy_amplitude: '0.15', wrapbead_xy_wavelength: '4', wrapbead_z_amplitude: '0.08', wrapbead_z_wavelength: '6', wrapbead_z_ramp: '3', wrapbead_start_angle: '45', wrapbead_turn_angle: '60', wrapbead_block_layers: '4', wrapbead_interlock: '1', wrapbead_dovetail_pitch: '2.4', wrapbead_dovetail_neck: '0.9', wrapbead_dovetail_head: '1.5', wrapbead_dovetail_depth: '1.2', wrapbead_dovetail_shift: '2', wrapbead_interface_stagger: '1', wrapbead_peg_pitch: '2.4', wrapbead_peg_layers: '3', wrapbead_peg_base: '0.7', wrapbead_peg_neck: '0.35', wrapbead_skin_pipe: '0', wrapbead_hover: '0.1', wrapbead_skin_fan: '100', wrapbead_fan_lead: '0.8', wrapbead_overpressure: '3', wrapbead_pipe_speed: '80', wrapbead_aux_fan: '0', wrapbead_chamber_fan: '0' };
-const val = k => { const v = k in S.over ? S.over[k] : (S.process?.[k] ?? WB_DEF[k] ?? ''); return Array.isArray(v) ? v[0] : String(v); };
+const ISO_DEF = { isoslice_enable: '0', isoslice_bead_width: '112.5%', isoslice_gap: '0.08', isoslice_flow: '1', isoslice_stagger_walls: '1', isoslice_xy_amplitude: '0.15', isoslice_xy_wavelength: '4', isoslice_z_amplitude: '0.08', isoslice_z_wavelength: '6', isoslice_z_ramp: '3', isoslice_start_angle: '45', isoslice_turn_angle: '60', isoslice_block_layers: '4', isoslice_interlock: '1', isoslice_dovetail_pitch: '2.4', isoslice_dovetail_neck: '0.9', isoslice_dovetail_head: '1.5', isoslice_dovetail_depth: '1.2', isoslice_dovetail_shift: '2', isoslice_interface_stagger: '1', isoslice_peg_pitch: '2.4', isoslice_peg_layers: '3', isoslice_peg_base: '0.7', isoslice_peg_neck: '0.35', isoslice_skin_pipe: '0', isoslice_hover: '0.1', isoslice_skin_fan: '100', isoslice_fan_lead: '0.8', isoslice_overpressure: '3', isoslice_pipe_speed: '80', isoslice_aux_fan: '0', isoslice_chamber_fan: '0' };
+const val = k => { const v = k in S.over ? S.over[k] : (S.process?.[k] ?? ISO_DEF[k] ?? ''); return Array.isArray(v) ? v[0] : String(v); };
 function renderProcess() {
   $('process').innerHTML = S.procList.map(p => `<option${p.name === S.process?.name ? ' selected' : ''}>${esc(p.name)}${p.__user ? ' (user)' : ''}</option>`).join('');
   $('process').querySelectorAll('option').forEach((o, i) => o.value = S.procList[i].name);
@@ -101,11 +101,11 @@ function renderProcess() {
         : `<input id="${id}" data-k="${k}" value="${esc(v)}" inputmode="decimal" title="${esc(u)}">`;
     return `<div class="set${mod ? ' mod' : ''}"><label for="${id}" title="${k}">${esc(label)}${u && u !== 'bool' && !u.t ? ` <span class="u">${esc(u)}</span>` : ''}</label>${ctl}</div>`;
   });
-  const extra = S.tab === 'WrapBead' ? `<p class="note">Wrap-bead replaces walls and infill with spaced round beads; each layer is shifted half a pitch and injects into the gaps below. The layer height is set automatically from bead width and gap.</p><button id="openTuner" class="small">Cooling and injection tuner…</button>` : '';
+  const extra = S.tab === 'IsoSlice' ? `<p class="note">IsoSlice replaces walls and infill with spaced round beads; each layer is shifted half a pitch and injects into the gaps below. The layer height is set automatically from bead width and gap.</p><button id="openTuner" class="small">Cooling and injection tuner…</button>` : '';
   $('settings').innerHTML = rows.join('') + extra + (Object.keys(S.over).length ? `<p class="note">${Object.keys(S.over).length} setting(s) changed from the preset. <button id="resetOver" class="small">Reset</button></p>` : '');
   $('settings').querySelectorAll('[data-k]').forEach(el => el.onchange = () => {
     const k = el.dataset.k, nv = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim();
-    const base = S.process?.[k] ?? WB_DEF[k]; if (String(Array.isArray(base) ? base[0] : base) === nv) delete S.over[k]; else S.over[k] = nv;
+    const base = S.process?.[k] ?? ISO_DEF[k]; if (String(Array.isArray(base) ? base[0] : base) === nv) delete S.over[k]; else S.over[k] = nv;
     renderProcess(); invalidate(); savePrefs();
   });
   $('resetOver') && ($('resetOver').onclick = () => { S.over = {}; renderProcess(); invalidate(); savePrefs(); });
@@ -364,8 +364,8 @@ function tunerBase() {
   const f = S.fils[0] || {}, t = String([].concat(f.filament_type || 'PLA')[0]).toUpperCase().replace(/[^A-Z]/g, '');
   const mat = THERM[t] ? t : /GF|CF/.test(t) && /PET/.test(t) ? 'PETGF' : /PET/.test(t) ? 'PETG' : /TPU|TPE/.test(t) ? 'TPU' : /ABS|ASA/.test(t) ? 'ABS' : 'PLA';
   const nm = S.machine.name, dev = /H2D/.test(nm) ? 'H2D' : /X1|P1S|P2S/.test(nm) ? 'X1' : /A1/.test(nm) ? 'A1' : /MK4|Core One/i.test(nm) ? 'MK4' : /Voron/i.test(nm) ? 'VORON' : /Ender/i.test(nm) ? 'ENDER' : 'H2D';
-  const noz = +[].concat(S.machine.nozzle_diameter)[0] || 0.4, wv = val('wrapbead_bead_width'), w = /%$/.test(wv) ? noz * parseFloat(wv) / 100 : parseFloat(wv) || noz * 1.125, gap = parseFloat(val('wrapbead_gap')) || 0.08;
-  return { mat, dev, w, gap, h: Math.PI * w * w / (4 * (w + gap)), nozzle: noz, Tn: +[].concat(f.nozzle_temperature || 215)[0], Troom: 24, layerTime: 12, holdLen: 1.5, v: +val('wrapbead_pipe_speed') || 80, hover: +val('wrapbead_hover'), inject: +val('wrapbead_overpressure'), skinFan: +val('wrapbead_skin_fan'), auxFan: +val('wrapbead_aux_fan'), chFan: +val('wrapbead_chamber_fan'), fanGain: S.gains?.fanGain ?? 1, pGain: S.gains?.pGain ?? 1 };
+  const noz = +[].concat(S.machine.nozzle_diameter)[0] || 0.4, wv = val('isoslice_bead_width'), w = /%$/.test(wv) ? noz * parseFloat(wv) / 100 : parseFloat(wv) || noz * 1.125, gap = parseFloat(val('isoslice_gap')) || 0.08;
+  return { mat, dev, w, gap, h: Math.PI * w * w / (4 * (w + gap)), nozzle: noz, Tn: +[].concat(f.nozzle_temperature || 215)[0], Troom: 24, layerTime: 12, holdLen: 1.5, v: +val('isoslice_pipe_speed') || 80, hover: +val('isoslice_hover'), inject: +val('isoslice_overpressure'), skinFan: +val('isoslice_skin_fan'), auxFan: +val('isoslice_aux_fan'), chFan: +val('isoslice_chamber_fan'), fanGain: S.gains?.fanGain ?? 1, pGain: S.gains?.pGain ?? 1 };
 }
 async function openTuner() {
   S.gains ||= (await host.get('deviceGains')) || null;
@@ -393,8 +393,8 @@ async function openTuner() {
   };
   $('tApply').onclick = () => {
     const s = best.st, r = v => String(+v.toFixed(3));
-    Object.assign(S.over, { wrapbead_enable: '1', wrapbead_skin_pipe: '1', wrapbead_skin_fan: r(s.skinFan), wrapbead_aux_fan: r(s.auxFan), wrapbead_chamber_fan: r(s.chFan), wrapbead_hover: r(s.hover), wrapbead_overpressure: r(s.inject), wrapbead_pipe_speed: r(s.v) });
-    $('tClose').click(); S.tab = 'WrapBead'; renderProcess(); invalidate(); savePrefs(); status('Applied tuned skin-pipe settings');
+    Object.assign(S.over, { isoslice_enable: '1', isoslice_skin_pipe: '1', isoslice_skin_fan: r(s.skinFan), isoslice_aux_fan: r(s.auxFan), isoslice_chamber_fan: r(s.chFan), isoslice_hover: r(s.hover), isoslice_overpressure: r(s.inject), isoslice_pipe_speed: r(s.v) });
+    $('tClose').click(); S.tab = 'IsoSlice'; renderProcess(); invalidate(); savePrefs(); status('Applied tuned skin-pipe settings');
   };
   $('tFit').onclick = async () => {
     const obs = [...document.querySelectorAll('#bands input')].filter(i => i.value.trim()).map(i => ({ fan: +i.dataset.fan, fill: +i.value }));

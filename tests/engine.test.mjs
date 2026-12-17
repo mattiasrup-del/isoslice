@@ -31,11 +31,11 @@ test('every flavor produces layers, temperatures and its start G-code', async ()
     assert.ok(r.stats.time > 60, n);
   }
 });
-test('two filaments with WrapBead interlock and skin-pipe hover', async () => {
+test('two filaments with IsoSlice interlock and skin-pipe hover', async () => {
   const P = presets('Bambu Lab H2D 0.4 nozzle', 'BBL'), a = center(P.machine, box(30, 20, 6));
   const right = Float32Array.from(a); // second object overlaps the right half: material B takes it, dovetails lock the seam
   const half = transform(box(15, 20, 6), { pos: [P.machine.printable_area.map(s => +s.split('x')[0]).reduce((x, y) => Math.max(x, y)) / 2 + 7.5, P.machine.printable_area.map(s => +s.split('x')[1]).reduce((x, y) => Math.max(x, y)) / 2, 0] });
-  const r = await slicePlate({ ...P, overrides: { wrapbead_enable: '1', wrapbead_skin_pipe: '1' }, objects: [{ id: 0, name: 'a', tris: right, filament: 0 }, { id: 1, name: 'b', tris: half, filament: 1 }] });
+  const r = await slicePlate({ ...P, overrides: { isoslice_enable: '1', isoslice_skin_pipe: '1' }, objects: [{ id: 0, name: 'a', tris: right, filament: 0 }, { id: 1, name: 'b', tris: half, filament: 1 }] });
   assert.ok(r.stats.toolchanges > 5);
   assert.ok(r.stats.used[0] > 0 && r.stats.used[1] > 0);
   assert.equal(r.stats.layers, Math.round(6 / r.cfg.wb.h));

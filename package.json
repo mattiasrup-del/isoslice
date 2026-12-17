@@ -1,6 +1,6 @@
 {
-  "name": "wrapbead-slicer",
-  "productName": "WrapBead Slicer",
+  "name": "isoslice",
+  "productName": "IsoSlice",
   "version": "0.1.0",
   "description": "Desktop 3D-printer slicer with interlocking staggered-bead toolpaths, multi-material micro-dovetails and the OrcaSlicer printer profile library.",
   "main": "app/main.js",
@@ -20,8 +20,8 @@
     "slice": "node cli/slice.mjs"
   },
   "build": {
-    "appId": "io.github.mattiasrupdel.wrapbeadslicer",
-    "productName": "WrapBead Slicer",
+    "appId": "io.github.mattiasrupdel.isoslice",
+    "productName": "IsoSlice",
     "files": [
       "app/**",
       "src/**",
@@ -69,7 +69,7 @@
       {
         "provider": "github",
         "owner": "mattiasrup-del",
-        "repo": "wrapbead-slicer"
+        "repo": "isoslice"
       }
     ]
   },
@@ -84,7 +84,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mattiasrup-del/wrapbead-slicer.git"
+    "url": "https://github.com/mattiasrup-del/isoslice.git"
   },
-  "homepage": "https://github.com/mattiasrup-del/wrapbead-slicer"
+  "homepage": "https://github.com/mattiasrup-del/isoslice"
 }

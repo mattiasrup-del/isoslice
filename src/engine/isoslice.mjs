@@ -1,4 +1,4 @@
-// WrapBead toolpaths: round beads with gaps, each layer staggered half a pitch into the gaps below,
+// IsoSlice toolpaths: round beads with gaps, each layer staggered half a pitch into the gaps below,
 // in-plane and Z waves, skin-pipe hover, and micro-dovetail / mushroom-peg interlocks between filaments.
 import { C, SC, union, inter, diff, offset, toC, rect, bbox, pathArea, toMM } from './geom.mjs';
 import { lineFill } from './planar.mjs';

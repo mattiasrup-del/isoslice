@@ -109,17 +109,17 @@ export function buildConfig(machine, filaments, process, over = {}, opts = {}) {
       default: n(P.default_acceleration, 0), outer: n(P.outer_wall_acceleration, 0), inner: n(P.inner_wall_acceleration, 0), top: n(P.top_surface_acceleration, 0),
       sparse: pct(P.sparse_infill_acceleration, n(P.default_acceleration, 0), 0), travel: n(P.travel_acceleration, 0), first: n(P.initial_layer_acceleration, 0), bridge: pct(P.bridge_acceleration, n(P.outer_wall_acceleration, 0), 0),
     },
-    // WrapBead process extensions (stored as wrapbead_* keys in user presets)
+    // IsoSlice process extensions (stored as isoslice_* keys in user presets)
     wb: {
-      enable: b(P.wrapbead_enable), gap: n(P.wrapbead_gap, noz * 0.2), beadWidth: pct(P.wrapbead_bead_width, noz, noz * 1.125), flow: n(P.wrapbead_flow, 1),
-      staggerWalls: b(P.wrapbead_stagger_walls, true), xyAmp: n(P.wrapbead_xy_amplitude, noz * 0.375), xyLen: n(P.wrapbead_xy_wavelength, 4),
-      zAmp: n(P.wrapbead_z_amplitude, noz * 0.2), zLen: n(P.wrapbead_z_wavelength, 6), zRamp: Math.round(n(P.wrapbead_z_ramp, 3)),
-      ang0: n(P.wrapbead_start_angle, 45), angStep: n(P.wrapbead_turn_angle, 60), block: Math.max(1, Math.round(n(P.wrapbead_block_layers, 4))),
-      interlock: b(P.wrapbead_interlock, true), dtPeriod: n(P.wrapbead_dovetail_pitch, noz * 6), dtNeck: n(P.wrapbead_dovetail_neck, noz * 2.25), dtHead: n(P.wrapbead_dovetail_head, noz * 3.75),
-      dtDepth: n(P.wrapbead_dovetail_depth, noz * 3), dtShift: Math.max(1, Math.round(n(P.wrapbead_dovetail_shift, 2))), ifaceStagger: b(P.wrapbead_interface_stagger, true),
-      pegPeriod: n(P.wrapbead_peg_pitch, noz * 6), pegLayers: Math.max(1, Math.round(n(P.wrapbead_peg_layers, 3))), pegMax: n(P.wrapbead_peg_base, 0.7), pegMin: n(P.wrapbead_peg_neck, 0.35),
-      pipe: b(P.wrapbead_skin_pipe), hover: n(P.wrapbead_hover, 0.1), skinFan: n(P.wrapbead_skin_fan, 100), fanLead: n(P.wrapbead_fan_lead, 0.8),
-      inject: n(P.wrapbead_overpressure, 3), pipeSpeed: n(P.wrapbead_pipe_speed, 80), auxFan: n(P.wrapbead_aux_fan, 0), chamberFan: n(P.wrapbead_chamber_fan, 0),
+      enable: b(P.isoslice_enable), gap: n(P.isoslice_gap, noz * 0.2), beadWidth: pct(P.isoslice_bead_width, noz, noz * 1.125), flow: n(P.isoslice_flow, 1),
+      staggerWalls: b(P.isoslice_stagger_walls, true), xyAmp: n(P.isoslice_xy_amplitude, noz * 0.375), xyLen: n(P.isoslice_xy_wavelength, 4),
+      zAmp: n(P.isoslice_z_amplitude, noz * 0.2), zLen: n(P.isoslice_z_wavelength, 6), zRamp: Math.round(n(P.isoslice_z_ramp, 3)),
+      ang0: n(P.isoslice_start_angle, 45), angStep: n(P.isoslice_turn_angle, 60), block: Math.max(1, Math.round(n(P.isoslice_block_layers, 4))),
+      interlock: b(P.isoslice_interlock, true), dtPeriod: n(P.isoslice_dovetail_pitch, noz * 6), dtNeck: n(P.isoslice_dovetail_neck, noz * 2.25), dtHead: n(P.isoslice_dovetail_head, noz * 3.75),
+      dtDepth: n(P.isoslice_dovetail_depth, noz * 3), dtShift: Math.max(1, Math.round(n(P.isoslice_dovetail_shift, 2))), ifaceStagger: b(P.isoslice_interface_stagger, true),
+      pegPeriod: n(P.isoslice_peg_pitch, noz * 6), pegLayers: Math.max(1, Math.round(n(P.isoslice_peg_layers, 3))), pegMax: n(P.isoslice_peg_base, 0.7), pegMin: n(P.isoslice_peg_neck, 0.35),
+      pipe: b(P.isoslice_skin_pipe), hover: n(P.isoslice_hover, 0.1), skinFan: n(P.isoslice_skin_fan, 100), fanLead: n(P.isoslice_fan_lead, 0.8),
+      inject: n(P.isoslice_overpressure, 3), pipeSpeed: n(P.isoslice_pipe_speed, 80), auxFan: n(P.isoslice_aux_fan, 0), chamberFan: n(P.isoslice_chamber_fan, 0),
     },
   };
   if (cfg.wb.enable) { const p = cfg.wb.beadWidth + cfg.wb.gap; cfg.wb.p = p; cfg.wb.h = +(Math.PI * cfg.wb.beadWidth ** 2 / (4 * p)).toFixed(3); }

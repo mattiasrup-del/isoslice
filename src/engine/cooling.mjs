@@ -1,5 +1,5 @@
 // Bead cooling / skin / undercut-injection model and the small on-device tuning network.
-// Ported from the single-file WrapBead prototype; property values are estimates refined by fitDevice().
+// Ported from the single-file IsoSlice prototype; property values are estimates refined by fitDevice().
 /* ---------- bead cooling, skin and undercut-injection model ---------- */
 // Typical literature-range properties; treat as starting points that device calibration corrects.
 export const THERM = {

@@ -3,7 +3,7 @@ import { union, inter, diff, offset, opening, rect, area as areaOf, toMM, island
 import { prep, sliceAt, slopeLimit } from './mesh.mjs';
 import { walls, lineFill, sparseFill, solidFill, bridgeAngle, beadArea, spacing, seamStart, rotateLoop, concentric } from './planar.mjs';
 import { normalSupport, treeSupport } from './support.mjs';
-import { interlockLayer, beadPaths, zField } from './wrapbead.mjs';
+import { interlockLayer, beadPaths, zField } from './isoslice.mjs';
 
 export const ROLES = ['outer', 'inner', 'sparse', 'solid', 'top', 'bottom', 'bridge', 'ironing', 'support', 'support-interface', 'skirt', 'brim', 'tower', 'bead'];
 const tick = () => new Promise(r => setTimeout(r));
@@ -54,7 +54,7 @@ export async function plan(job, cfg, progress = () => {}) {
     if (k % 10 === 0) { progress(0.02 + 0.2 * k / N, `Slicing layer ${k + 1}/${N}`); await tick(); }
   }
   const usedFils = [...new Set(groups.map(g => g.fil))].sort();
-  // 2. WrapBead interlock: regroup by filament and lock the materials together
+  // 2. IsoSlice interlock: regroup by filament and lock the materials together
   const wb = cfg.wb;
   if (wb.enable && wb.interlock && usedFils.length > 1) {
     const raw = usedFils.map(f => groups.filter(g => g.fil === f)), R = raw.map(() => []);
@@ -170,8 +170,8 @@ export async function plan(job, cfg, progress = () => {}) {
     layers.push({ k, z, h, ops });
     if (k % 4 === 0) { progress(0.4 + 0.5 * k / N, `Toolpaths ${k + 1}/${N}`); await tick(); }
   }
-  if (wb.enable && wb.block === 1) warns.push('WrapBead: layers per block is 1, so beads never nest into the gaps below.');
-  if (wb.enable && wb.zAmp > 0 && new Set(objs.map(o => Math.round(objTop(o) * 10))).size > 1) warns.push('WrapBead: the Z wave flattens only at the bottom and top of the whole plate, so tops of shorter objects stay wavy.');
+  if (wb.enable && wb.block === 1) warns.push('IsoSlice: layers per block is 1, so beads never nest into the gaps below.');
+  if (wb.enable && wb.zAmp > 0 && new Set(objs.map(o => Math.round(objTop(o) * 10))).size > 1) warns.push('IsoSlice: the Z wave flattens only at the bottom and top of the whole plate, so tops of shorter objects stay wavy.');
   const bb = bbAll; if (bb[0] < cfg.bedMin[0] - 0.5 || bb[1] < cfg.bedMin[1] - 0.5 || bb[2] > cfg.bedMax[0] + 0.5 || bb[3] > cfg.bedMax[1] + 0.5) warns.push('Some objects are outside the printable area.');
   if (L[N - 1].z > cfg.maxZ + 0.01) warns.push(`The plate is taller than the printer's ${cfg.maxZ} mm.`);
   return { layers, N, warns, tower, usedFils: [...new Set(layers.flatMap(l => l.ops.filter(o => o.kind === 'path').map(o => o.fil)))].sort(), bbox: bb, objects: groups.map(g => ({ id: g.id, name: g.name })) };
