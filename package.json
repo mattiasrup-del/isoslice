@@ -6,7 +6,10 @@
   "main": "app/main.js",
   "type": "commonjs",
   "license": "AGPL-3.0-or-later",
-  "author": "mattiasrup-del",
+  "author": {
+    "name": "mattiasrup-del",
+    "email": "356845573+mattiasrup-del@users.noreply.github.com"
+  },
   "scripts": {
     "start": "electron .",
     "test": "node --test tests/",
@@ -55,6 +58,13 @@
         "name": "3D model",
         "role": "Viewer"
       }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mattiasrup-del",
+        "repo": "wrapbead-slicer"
+      }
     ]
   },
   "dependencies": {
@@ -65,5 +75,10 @@
   "devDependencies": {
     "electron": "^33.4.11",
     "electron-builder": "^25.1.8"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mattiasrup-del/wrapbead-slicer.git"
+  },
+  "homepage": "https://github.com/mattiasrup-del/wrapbead-slicer"
 }
