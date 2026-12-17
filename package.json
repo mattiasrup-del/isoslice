@@ -50,12 +50,18 @@
     },
     "fileAssociations": [
       {
-        "ext": [
-          "stl",
-          "3mf",
-          "obj"
-        ],
-        "name": "3D model",
+        "ext": "stl",
+        "name": "STL model",
+        "role": "Viewer"
+      },
+      {
+        "ext": "3mf",
+        "name": "3MF model",
+        "role": "Viewer"
+      },
+      {
+        "ext": "obj",
+        "name": "OBJ model",
         "role": "Viewer"
       }
     ],
