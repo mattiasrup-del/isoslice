@@ -1,0 +1,69 @@
+{
+  "name": "wrapbead-slicer",
+  "productName": "WrapBead Slicer",
+  "version": "0.1.0",
+  "description": "Desktop 3D-printer slicer with interlocking staggered-bead toolpaths, multi-material micro-dovetails and the OrcaSlicer printer profile library.",
+  "main": "app/main.js",
+  "type": "commonjs",
+  "license": "AGPL-3.0-or-later",
+  "author": "mattiasrup-del",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/",
+    "profiles": "node scripts/build-profiles.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "postinstall": "node scripts/vendor.mjs",
+    "dist": "electron-builder",
+    "slice": "node cli/slice.mjs"
+  },
+  "build": {
+    "appId": "io.github.mattiasrupdel.wrapbeadslicer",
+    "productName": "WrapBead Slicer",
+    "files": [
+      "app/**",
+      "src/**",
+      "profiles/**",
+      "package.json",
+      "LICENSE"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Graphics"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "stl",
+          "3mf",
+          "obj"
+        ],
+        "name": "3D model",
+        "role": "Viewer"
+      }
+    ]
+  },
+  "dependencies": {
+    "clipper-lib": "^6.4.2",
+    "fflate": "^0.8.2",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}
