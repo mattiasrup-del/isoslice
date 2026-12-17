@@ -88,6 +88,7 @@ export function writeGcode(res, cfg, pre, opts = {}) {
     if (l.k > 0 && F[tool].retractOnLayer) retract(tool, 0);
     W(tpl(cfg.gcode.layerChange, { layer_num: l.k, layer_z: l.z, max_layer_z: l.z }));
     W(`\u0001M73:${time}`);
+    if (l.k === 1 && cfg.bbl && cfg.wb.enable && (cfg.wb.auxFan || cfg.wb.chamberFan)) W(`M106 P2 S${Math.round(cfg.wb.auxFan * 2.55)} ; auxiliary fan\nM106 P3 S${Math.round(cfg.wb.chamberFan * 2.55)} ; chamber fan`);
     if (l.k === 1) { for (const i of usedFils) if (F[i].temp !== F[i].temp0) W(`M104 S${F[i].temp}${cfg.extruders > 1 ? ' T' + i : ''}`); if (bedT !== Math.max(...usedFils.map(i => F[i].bed))) W(`M140 S${Math.max(...usedFils.map(i => F[i].bed))}`); }
     const layerFan = f => {
       const fl = F[f]; if (l.k < fl.fanOffLayers) return 0;

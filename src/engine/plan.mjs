@@ -40,6 +40,7 @@ const isClosed = q => q.length > 2 && q[0][0] === q[q.length - 1][0] && q[0][1] 
  * @param job { objects:[{id,name,tris,filament}] }
  * @param cfg from buildConfig
  */
+const objTop = o => { let z = -1e9; for (let i = 2; i < o.tris.length; i += 3) if (o.tris[i] > z) z = o.tris[i]; return z; };
 export async function plan(job, cfg, progress = () => {}) {
   const warns = [], objs = job.objects.filter(o => o.tris && o.tris.length);
   if (!objs.length) throw new Error('Nothing to slice: add an object to the plate.');
@@ -170,7 +171,7 @@ export async function plan(job, cfg, progress = () => {}) {
     if (k % 4 === 0) { progress(0.4 + 0.5 * k / N, `Toolpaths ${k + 1}/${N}`); await tick(); }
   }
   if (wb.enable && wb.block === 1) warns.push('WrapBead: layers per block is 1, so beads never nest into the gaps below.');
-  if (wb.enable && wb.zAmp > 0) warns.push('WrapBead: the Z wave flattens only at the bottom and top of the whole plate, so tops of shorter objects stay wavy.');
+  if (wb.enable && wb.zAmp > 0 && new Set(objs.map(o => Math.round(objTop(o) * 10))).size > 1) warns.push('WrapBead: the Z wave flattens only at the bottom and top of the whole plate, so tops of shorter objects stay wavy.');
   const bb = bbAll; if (bb[0] < cfg.bedMin[0] - 0.5 || bb[1] < cfg.bedMin[1] - 0.5 || bb[2] > cfg.bedMax[0] + 0.5 || bb[3] > cfg.bedMax[1] + 0.5) warns.push('Some objects are outside the printable area.');
   if (L[N - 1].z > cfg.maxZ + 0.01) warns.push(`The plate is taller than the printer's ${cfg.maxZ} mm.`);
   return { layers, N, warns, tower, usedFils: [...new Set(layers.flatMap(l => l.ops.filter(o => o.kind === 'path').map(o => o.fil)))].sort(), bbox: bb, objects: groups.map(g => ({ id: g.id, name: g.name })) };

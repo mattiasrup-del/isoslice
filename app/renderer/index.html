@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app: 'sha256-qln+eSbUEFL6KApLE04faBOEvl1NPW342xBfxQtm4eo='; style-src 'self' 'unsafe-inline' app:; img-src 'self' data: blob: app:; worker-src 'self' app: blob:; connect-src 'self' app:">
+<title>WrapBead Slicer</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"app://local/node_modules/three/build/three.module.js","three/addons/":"app://local/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header id="top">
+  <div class="brand">WrapBead Slicer</div>
+  <nav class="tabs"><button id="tabPrepare" class="on">Prepare</button><button id="tabPreview">Preview</button></nav>
+  <div class="acts">
+    <button id="btnImport" title="Import STL, 3MF or OBJ (⌘I)">Import</button>
+    <button id="btnArrange" title="Arrange (A)">Arrange</button>
+    <button id="btnSlice" class="pri" title="Slice plate (⌘R)">Slice plate</button>
+    <button id="btnExport" disabled title="Export G-code (⌘G)">Export G-code</button>
+    <button id="btnExport3mf" disabled hidden>Export .gcode.3mf</button>
+  </div>
+</header>
+<main>
+  <aside id="side">
+    <section class="card">
+      <h2>Printer</h2>
+      <input id="printerFilter" placeholder="Search 1,200+ printers" aria-label="Search printers">
+      <select id="printer" aria-label="Printer"></select>
+      <label class="row">Plate <select id="bedType"></select></label>
+    </section>
+    <section class="card">
+      <h2>Filament</h2>
+      <div id="filaments"></div>
+      <button id="addFil" class="small">Add filament slot</button>
+    </section>
+    <section class="card">
+      <h2>Process</h2>
+      <div class="row2"><select id="process" aria-label="Process preset"></select><button id="savePreset" class="small" title="Save the current changes as a user preset">Save</button></div>
+      <nav id="setTabs" class="subtabs"></nav>
+      <div id="settings"></div>
+    </section>
+    <section class="card">
+      <h2>Objects</h2>
+      <div id="objects" class="objs"><p class="muted">Import a model, or drop STL, 3MF or OBJ files on the window.</p></div>
+      <div id="xform" hidden>
+        <div class="grid4">
+          <label>X<input id="oX" type="number" step="1"></label><label>Y<input id="oY" type="number" step="1"></label>
+          <label>Rot Z°<input id="oRZ" type="number" step="15"></label><label>Scale %<input id="oS" type="number" step="5"></label>
+          <label>Rot X°<input id="oRX" type="number" step="90"></label><label>Rot Y°<input id="oRY" type="number" step="90"></label>
+        </div>
+      </div>
+    </section>
+  </aside>
+  <section id="stage">
+    <div id="view"></div>
+    <div id="hud"></div>
+    <div id="layerBar" hidden><input id="layerTop" type="range" min="0" max="0" value="0" orient="vertical" aria-label="Top layer"><span id="layerLabel"></span><input id="layerBot" type="range" min="0" max="0" value="0" aria-label="Bottom layer"></div>
+    <div id="moveBar" hidden><button id="play" class="small">Play</button><input id="move" type="range" min="0" max="1000" value="1000" aria-label="Moves in top layer"><select id="colorBy" aria-label="Colour by"><option value="role">Feature</option><option value="fil">Filament</option><option value="speed">Speed</option></select><label class="chk"><input id="showTravel" type="checkbox"> Travel</label></div>
+    <div id="legend" hidden></div>
+    <div id="prog"><i></i></div>
+  </section>
+</main>
+<footer id="status"><span id="statusText">Loading printer profiles…</span><span id="stats"></span></footer>
+<div id="tuner" class="modal" hidden></div>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
